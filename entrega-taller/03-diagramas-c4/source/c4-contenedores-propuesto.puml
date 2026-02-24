@@ -1,0 +1,68 @@
+@startuml
+!define RECTANGLE class
+
+title C4 Contenedores - Arquitectura Propuesta
+
+actor "Usuario Final" as user
+database "Survey DB" as survey_db
+database "Voting DB" as voting_db
+queue "RabbitMQ" as queue
+rectangle "Frontend (Angular)" as frontend {
+  [Nginx Server]
+  [Angular App]
+  [EncuestaService]
+}
+rectangle "API Gateway" as gateway {
+  [Spring Cloud Gateway]
+  [Authentication]
+  [Rate Limiting]
+}
+rectangle "Survey Service" as survey {
+  [EncuestaController]
+  [EncuestaService]
+  [EncuestaRepository]
+}
+rectangle "Voting Service" as voting {
+  [VotoController]
+  [VotoService]
+  [VotoRepository]
+}
+rectangle "Eureka Server" as eureka {
+  [Service Registry]
+}
+rectangle "Config Server" as config {
+  [Centralized Config]
+}
+
+user --> frontend : "HTTPS:4200"
+frontend --> gateway : "HTTP:8080"
+gateway --> survey : "HTTP:8081"
+gateway --> voting : "HTTP:8082"
+survey --> survey_db : "JPA:5432"
+voting --> voting_db : "JPA:5433"
+survey --> queue : "AMQP:5672"
+voting --> queue : "AMQP:5672"
+survey --> eureka : "HTTP:8761"
+voting --> eureka : "HTTP:8761"
+gateway --> eureka : "HTTP:8761"
+survey --> config : "HTTP:8888"
+voting --> config : "HTTP:8888"
+gateway --> config : "HTTP:8888"
+
+note right of gateway
+  *Patrones implementados:*
+  - API Gateway
+  - Service Discovery
+  - Externalized Config
+  - Circuit Breaker
+end note
+
+note right of survey
+  *Patrones implementados:*
+  - Layered Architecture
+  - Repository Pattern
+  - DTO Pattern
+  - Global Exception Handler
+end note
+
+@enduml

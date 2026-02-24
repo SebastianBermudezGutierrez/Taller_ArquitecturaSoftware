@@ -1,0 +1,29 @@
+@startuml
+!define RECTANGLE class
+
+title C4 Contenedores - Arquitectura Actual
+
+actor "Usuario Final" as user
+database "PostgreSQL" as db
+rectangle "Frontend (Angular)" as frontend {
+  [Nginx Server]
+  [Angular App]
+}
+rectangle "Backend (Spring Boot)" as backend {
+  [EncuestaController]
+  [JDBC Template]
+}
+
+user --> frontend : "HTTPS:4200"
+frontend --> backend : "HTTP:8080"
+backend --> db : "JDBC:5432"
+
+note right of backend
+  *Anti-patrones:*
+  - Todo en un controller
+  - SQL directo
+  - Config hardcodeada
+  - Maps genéricos
+end note
+
+@enduml

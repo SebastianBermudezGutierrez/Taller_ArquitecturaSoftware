@@ -1,0 +1,15 @@
+@startuml
+!define RECTANGLE class
+
+title C4 Contexto - Sistema de Encuestas (Actual)
+
+actor "Usuario Final" as user
+rectangle "Sistema de Encuestas Monolítico" as system {
+  [Aplicación Web]
+}
+
+user --> system : "Crea, vota y visualiza encuestas"
+system --> user : "Muestra resultados en tiempo real"
+
+@enduml
+
